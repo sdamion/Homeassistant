@@ -1,5 +1,5 @@
 blueprint:
-  name: Hue Dimmer Switch v1 – twee aan/uit-knoppen, licht en volume (Zigbee2MQTT)
+  name: Hue Dimmer Switch – twee aan/uit-knoppen, licht en volume (Zigbee2MQTT)
   description: >-
     De bovenste en onderste knop schakelen elk hun eigen apparaat aan en uit.
     Kies bijvoorbeeld twee lampen of een lamp en een radio.

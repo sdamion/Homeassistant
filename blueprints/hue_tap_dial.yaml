@@ -1,5 +1,5 @@
 blueprint:
-  name: Hue Tap Dial v5 – licht, schakelaars en radio (Zigbee2MQTT)
+  name: Hue Tap Dial – licht, schakelaars en radio (Zigbee2MQTT)
   description: >-
     Kies per knop een lamp, schakelaar of speaker. Kies bij een speaker ook een zender. Laat ongebruikte knoppen leeg.
     Bij actieve radio regelt de ring het volume van de laatst via deze Tap gestarte, actieve speaker.

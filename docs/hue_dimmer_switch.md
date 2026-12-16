@@ -1,6 +1,6 @@
 [← Alle blueprints](../README.md) · [YAML-bestand](../blueprints/hue_dimmer_switch.yaml)
 
-# Hue Dimmer Switch v1
+# Hue Dimmer Switch
 
 De bovenste en onderste knop werken onafhankelijk. Druk één keer om de gekoppelde lamp of radio aan te zetten en nogmaals op **dezelfde knop** om die uit te zetten.
 
@@ -13,9 +13,9 @@ De bovenste en onderste knop werken onafhankelijk. Druk één keer om de gekoppe
 
 ## Instellen
 
-Je hebt Home Assistant **2026.11.0** of hoger met de MQTT-integratie nodig. De blueprint gebruikt de Zigbee2MQTT-knopcodes van de Philips Hue Dimmer Switch van de [eerste generatie](https://www.zigbee2mqtt.io/devices/324131092621.html) en de [tweede generatie](https://www.zigbee2mqtt.io/devices/929002398602.html). De versie **v1** slaat op de blueprint.
+Je hebt Home Assistant **2026.11.0** of hoger met de MQTT-integratie nodig. De blueprint gebruikt de Zigbee2MQTT-knopcodes van de Philips Hue Dimmer Switch van de [eerste generatie](https://www.zigbee2mqtt.io/devices/324131092621.html) en de [tweede generatie](https://www.zigbee2mqtt.io/devices/929002398602.html).
 
-1. [Installeer de blueprint](../README.md#een-automatiseringsblueprint-installeren) en maak een automatisering met **Hue Dimmer Switch v1**.
+1. [Installeer de blueprint](../README.md#een-automatiseringsblueprint-installeren) en maak een automatisering met **Hue Dimmer Switch**.
 2. Vul het MQTT-topic in, bijvoorbeeld `zigbee2mqtt/Badkamer Dimmer`. Neem hoofdletters en spaties precies over en laat `/action` weg.
 3. Kies voor **knop 1** en **knop 4** apart een functie. Kies bij **Lamp of schakelaar** het apparaat voor die knop. Je kunt een knop ook op **Ongebruikt** zetten.
 4. Kies voor **knoppen 2 en 3** de stand **Automatisch**, **Alleen licht** of **Alleen volume**.

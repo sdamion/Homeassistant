@@ -1,6 +1,6 @@
 [← Alle blueprints](../README.md) · [YAML-bestand](../blueprints/hue_tap_dial.yaml)
 
-# Hue Tap Dial v5
+# Hue Tap Dial
 
 Met de vier knoppen van de Philips Hue Tap Dial schakel je lampen en schakelaars of start je een radiozender. De draairing regelt het volume zolang een via deze Tap gestarte speaker actief is. Anders dim je met de ring de lampen die aanstaan.
 
@@ -12,7 +12,7 @@ Met de vier knoppen van de Philips Hue Tap Dial schakel je lampen en schakelaars
 
 ## De knoppen instellen
 
-1. [Installeer de blueprint](../README.md#een-automatiseringsblueprint-installeren) en open **Hue Tap Dial v5** in Home Assistant.
+1. [Installeer de blueprint](../README.md#een-automatiseringsblueprint-installeren) en open **Hue Tap Dial** in Home Assistant.
 2. Vul bij **MQTT-topic van de Tap** het volledige apparaattopic in, bijvoorbeeld `zigbee2mqtt/Badkamer Tap`. Neem hoofdletters en spaties precies over en laat `/action` weg.
 3. Kies voor elke knop **Lamp of schakelaar**, **Radio** of **Ongebruikt**. Standaard staan alle vier de knoppen op **Ongebruikt**.
 4. Kies bij **Lamp of schakelaar** één lamp of schakelaar. Kies bij **Radio** een speaker en een zender. Je kunt ook een eigen MP3-stream of `media-source://`-adres invoeren en de stream een naam geven.
