@@ -1,0 +1,529 @@
+blueprint:
+  name: Hue Tap Dial v5 – licht, schakelaars en radio (Zigbee2MQTT)
+  description: >-
+    Kies per knop een lamp, schakelaar of speaker. Kies bij een speaker ook een zender. Laat ongebruikte knoppen leeg.
+    Bij actieve radio regelt de ring het volume van de laatst via deze Tap gestarte, actieve speaker.
+    Anders dimt hij de ingeschakelde lampen. Dezelfde radioknop stopt de radio.
+    Hiervoor maakt de automatisering per speaker een tijdelijke scène aan die nooit wordt geactiveerd.
+  domain: automation
+  homeassistant:
+    min_version: "2026.11.0"
+  input:
+    tap_topic:
+      name: MQTT-topic van de Tap
+      description: Vul het volledige Zigbee2MQTT-topic in, inclusief hoofdletters en spaties, zonder /action.
+      default: "zigbee2mqtt/Badkamer Tap"
+      selector:
+        text: {}
+    toets_1:
+      name: Knop 1
+      input:
+        functie_1:
+          name: Functie van knop 1
+          default: ongebruikt
+          selector:
+            select:
+              mode: dropdown
+              options:
+                - {value: ongebruikt, label: Ongebruikt}
+                - {value: schakelen, label: Lamp of schakelaar}
+                - {value: radio, label: Radio}
+        doel_1:
+          name: Lamp of schakelaar
+          visible: {field: functie_1, value: schakelen}
+          default: ""
+          selector:
+            entity:
+              filter:
+                - domain: light
+                - domain: switch
+        speler_1:
+          name: Speaker
+          visible: {field: functie_1, value: radio}
+          default: ""
+          selector:
+            entity:
+              filter:
+                - domain: media_player
+        zender_1:
+          name: Radiozender
+          visible: {field: functie_1, value: radio}
+          description: Kies een zender of vul een MP3-stream of media-source://-adres in.
+          default: ""
+          selector:
+            select:
+              mode: dropdown
+              custom_value: true
+              options: [FunX, BNR Nieuwsradio]
+        titel_1:
+          name: Naam van eigen stream (optioneel)
+          visible: {field: functie_1, value: radio}
+          default: ""
+          selector:
+            text: {}
+    toets_2:
+      name: Knop 2
+      input:
+        functie_2:
+          name: Functie van knop 2
+          default: ongebruikt
+          selector:
+            select:
+              mode: dropdown
+              options:
+                - {value: ongebruikt, label: Ongebruikt}
+                - {value: schakelen, label: Lamp of schakelaar}
+                - {value: radio, label: Radio}
+        doel_2:
+          name: Lamp of schakelaar
+          visible: {field: functie_2, value: schakelen}
+          default: ""
+          selector:
+            entity:
+              filter:
+                - domain: light
+                - domain: switch
+        speler_2:
+          name: Speaker
+          visible: {field: functie_2, value: radio}
+          default: ""
+          selector:
+            entity:
+              filter:
+                - domain: media_player
+        zender_2:
+          name: Radiozender
+          visible: {field: functie_2, value: radio}
+          description: Kies een zender of vul een MP3-stream of media-source://-adres in.
+          default: ""
+          selector:
+            select:
+              mode: dropdown
+              custom_value: true
+              options: [FunX, BNR Nieuwsradio]
+        titel_2:
+          name: Naam van eigen stream (optioneel)
+          visible: {field: functie_2, value: radio}
+          default: ""
+          selector:
+            text: {}
+    toets_3:
+      name: Knop 3
+      input:
+        functie_3:
+          name: Functie van knop 3
+          default: ongebruikt
+          selector:
+            select:
+              mode: dropdown
+              options:
+                - {value: ongebruikt, label: Ongebruikt}
+                - {value: schakelen, label: Lamp of schakelaar}
+                - {value: radio, label: Radio}
+        doel_3:
+          name: Lamp of schakelaar
+          visible: {field: functie_3, value: schakelen}
+          default: ""
+          selector:
+            entity:
+              filter:
+                - domain: light
+                - domain: switch
+        speler_3:
+          name: Speaker
+          visible: {field: functie_3, value: radio}
+          default: ""
+          selector:
+            entity:
+              filter:
+                - domain: media_player
+        zender_3:
+          name: Radiozender
+          visible: {field: functie_3, value: radio}
+          description: Kies een zender of vul een MP3-stream of media-source://-adres in.
+          default: ""
+          selector:
+            select:
+              mode: dropdown
+              custom_value: true
+              options: [FunX, BNR Nieuwsradio]
+        titel_3:
+          name: Naam van eigen stream (optioneel)
+          visible: {field: functie_3, value: radio}
+          default: ""
+          selector:
+            text: {}
+    toets_4:
+      name: Knop 4
+      input:
+        functie_4:
+          name: Functie van knop 4
+          default: ongebruikt
+          selector:
+            select:
+              mode: dropdown
+              options:
+                - {value: ongebruikt, label: Ongebruikt}
+                - {value: schakelen, label: Lamp of schakelaar}
+                - {value: radio, label: Radio}
+        doel_4:
+          name: Lamp of schakelaar
+          visible: {field: functie_4, value: schakelen}
+          default: ""
+          selector:
+            entity:
+              filter:
+                - domain: light
+                - domain: switch
+        speler_4:
+          name: Speaker
+          visible: {field: functie_4, value: radio}
+          default: ""
+          selector:
+            entity:
+              filter:
+                - domain: media_player
+        zender_4:
+          name: Radiozender
+          visible: {field: functie_4, value: radio}
+          description: Kies een zender of vul een MP3-stream of media-source://-adres in.
+          default: ""
+          selector:
+            select:
+              mode: dropdown
+              custom_value: true
+              options: [FunX, BNR Nieuwsradio]
+        titel_4:
+          name: Naam van eigen stream (optioneel)
+          visible: {field: functie_4, value: radio}
+          default: ""
+          selector:
+            text: {}
+    volumeregeling:
+      name: Draairing – radiovolume
+      description: Wijziging in procentpunten per draaibericht. Rechts is harder, links is zachter.
+      collapsed: true
+      input:
+        vol_stap:
+          name: Eén stap
+          default: 1
+          selector:
+            number: {min: 1, max: 10, step: 1, unit_of_measurement: "%"}
+        vol_traag:
+          name: Langzaam draaien
+          default: 3
+          selector:
+            number: {min: 1, max: 15, step: 1, unit_of_measurement: "%"}
+        vol_snel:
+          name: Snel draaien
+          default: 5
+          selector:
+            number: {min: 1, max: 25, step: 1, unit_of_measurement: "%"}
+    dimmen:
+      name: Draairing – licht
+      description: Stel de dimstappen in procentpunten in. Kies een minimum onder het maximum.
+      collapsed: true
+      input:
+        stap:
+          name: Eén stap
+          default: 2
+          selector:
+            number:
+              min: 1
+              max: 100
+              step: 1
+              unit_of_measurement: "%"
+        traag:
+          name: Langzaam draaien
+          default: 5
+          selector:
+            number:
+              min: 1
+              max: 100
+              step: 1
+              unit_of_measurement: "%"
+        snel:
+          name: Snel draaien
+          default: 15
+          selector:
+            number:
+              min: 1
+              max: 100
+              step: 1
+              unit_of_measurement: "%"
+        ondergrens:
+          name: Minimale helderheid
+          default: 1
+          selector:
+            number:
+              min: 1
+              max: 100
+              step: 1
+              unit_of_measurement: "%"
+        bovengrens:
+          name: Maximale helderheid
+          default: 100
+          selector:
+            number:
+              min: 1
+              max: 100
+              step: 1
+              unit_of_measurement: "%"
+        overgang:
+          name: Overgangstijd
+          default: 0.2
+          selector:
+            number:
+              min: 0
+              max: 3
+              step: 0.1
+              unit_of_measurement: "s"
+
+    radio:
+      name: Radio
+      description: Zet tijdelijk dempen uit als je speaker geen mute ondersteunt.
+      collapsed: true
+      input:
+        uit_bij_fout:
+          name: Speaker uitschakelen als stoppen niet werkt
+          description: Schakelt de gekozen mediaspeler uit als die na twee seconden nog actief is. Uitzetten bij gedeelde receivers.
+          default: true
+          selector:
+            boolean: {}
+        dempen:
+          name: Tijdelijk dempen bij starten
+          default: true
+          selector:
+            boolean: {}
+        voor:
+          name: Wachttijd vóór afspelen
+          default: 500
+          selector:
+            number: {min: 0, max: 3000, step: 100, unit_of_measurement: ms}
+        na:
+          name: Wachttijd na starten
+          default: 2
+          selector:
+            number: {min: 0, max: 10, step: 0.5, unit_of_measurement: s}
+
+mode: queued
+max: 25
+triggers:
+  - trigger: mqtt
+    topic: !input tap_topic
+
+variables:
+  uit_bij_fout: !input uit_bij_fout
+  functies:
+    button_1_press: !input functie_1
+    button_2_press: !input functie_2
+    button_3_press: !input functie_3
+    button_4_press: !input functie_4
+  apparaten:
+    button_1_press: !input doel_1
+    button_2_press: !input doel_2
+    button_3_press: !input doel_3
+    button_4_press: !input doel_4
+  spelers:
+    button_1_press: !input speler_1
+    button_2_press: !input speler_2
+    button_3_press: !input speler_3
+    button_4_press: !input speler_4
+  knoppen:
+    button_1_press: "{{ spelers.button_1_press if functies.button_1_press == 'radio' else apparaten.button_1_press if functies.button_1_press == 'schakelen' else '' }}"
+    button_2_press: "{{ spelers.button_2_press if functies.button_2_press == 'radio' else apparaten.button_2_press if functies.button_2_press == 'schakelen' else '' }}"
+    button_3_press: "{{ spelers.button_3_press if functies.button_3_press == 'radio' else apparaten.button_3_press if functies.button_3_press == 'schakelen' else '' }}"
+    button_4_press: "{{ spelers.button_4_press if functies.button_4_press == 'radio' else apparaten.button_4_press if functies.button_4_press == 'schakelen' else '' }}"
+  zenders:
+    button_1_press: !input zender_1
+    button_2_press: !input zender_2
+    button_3_press: !input zender_3
+    button_4_press: !input zender_4
+  titels:
+    button_1_press: !input titel_1
+    button_2_press: !input titel_2
+    button_3_press: !input titel_3
+    button_4_press: !input titel_4
+  dempen: !input dempen
+  voor: !input voor
+  na: !input na
+  vol_stap: !input vol_stap
+  vol_traag: !input vol_traag
+  vol_snel: !input vol_snel
+  stap: !input stap
+  traag: !input traag
+  snel: !input snel
+  minimum: !input ondergrens
+  maximum: !input bovengrens
+  streams:
+    FunX: "https://icecast.omroep.nl/funx-bb-mp3"
+    BNR Nieuwsradio: "media-source://radio_browser/da5d71d1-d8cc-4301-9f86-b6abaa1201bd"
+
+  opdracht: "{{ (trigger.payload_json | default({})).get('action', '') if trigger is defined and trigger.payload_json is mapping else '' }}"
+  doel: "{{ knoppen.get(opdracht, '') }}"
+  verschil: >-
+    {{ {'dial_rotate_right_step': stap, 'dial_rotate_left_step': -stap,
+        'dial_rotate_right_slow': traag, 'dial_rotate_left_slow': -traag,
+        'dial_rotate_right_fast': snel, 'dial_rotate_left_fast': -snel}.get(opdracht, 0) }}
+  lampen: >-
+    {{ knoppen.values() | select('string') | select('match', '^light[.]') | unique | list }}
+
+  station: "{{ (zenders.get(opdracht) or '') | trim if functies.get(opdracht) == 'radio' else '' }}"
+  url: "{{ streams.get(station, station) }}"
+  titel: "{{ station if station in streams else (titels.get(opdracht) or 'Radio') }}"
+  radio: "{{ doel is string and doel.startswith('media_player.') and url is string and url | length > 0 }}"
+  schakelen: "{{ doel is string and doel.startswith(('light.', 'switch.')) }}"
+conditions:
+  - condition: template
+    value_template: "{{ schakelen or radio or verschil != 0 }}"
+actions:
+  # Kies de speaker bij uitvoering, ook als het draaien al tijdens het starten binnenkwam.
+  - variables:
+      actieve_speaker: >-
+        {%- set ns = namespace(speler='', tijd=none) -%}
+        {%- if verschil != 0 -%}
+          {%- for toets, speler in knoppen.items() -%}
+            {%- if speler is string and speler.startswith('media_player.')
+                   and states(speler) in ['playing', 'buffering', 'on'] -%}
+              {%- set id = 'scene.tapradio_' ~ this.entity_id.split('.')[1] ~ '_' ~
+                           speler.split('.')[1] ~ '_k' ~ toets.split('_')[1] -%}
+              {%- set marker = states.scene | selectattr('entity_id','eq',id) | first -%}
+              {%- if marker is defined and (ns.tijd is none or marker.last_changed > ns.tijd) -%}
+                {%- set ns.speler = speler -%}
+                {%- set ns.tijd = marker.last_changed -%}
+              {%- endif -%}
+            {%- endif -%}
+          {%- endfor -%}
+        {%- endif -%}
+        {{ ns.speler }}
+  - choose:
+      - conditions: "{{ schakelen }}"
+        sequence:
+          - action: homeassistant.toggle
+            target:
+              entity_id: "{{ doel }}"
+      - conditions: "{{ radio }}"
+        sequence:
+          # Bepaal de knop pas wanneer deze actie in de wachtrij aan de beurt is.
+          # Een tijdelijke scène markeert de laatste knop. De scène wordt nooit afgespeeld.
+          - variables:
+              basis: "{{ 'tapradio_' ~ this.entity_id.split('.')[1] ~ '_' ~ doel.split('.')[1] ~ '_k' }}"
+              markering: "{{ basis ~ opdracht.split('_')[1] }}"
+              aanwezig: >-
+                {{ states.scene | map(attribute='entity_id') | select('in',
+                   ['scene.' ~ basis ~ '1', 'scene.' ~ basis ~ '2',
+                    'scene.' ~ basis ~ '3', 'scene.' ~ basis ~ '4']) | list }}
+              stoppen: >-
+                {{ ('scene.' ~ markering) in aanwezig and
+                   states(doel) in ['playing', 'buffering', 'on'] }}
+          - if: "{{ stoppen }}"
+            then:
+              - action: media_player.media_stop
+                continue_on_error: true
+                target:
+                  entity_id: "{{ doel }}"
+              - wait_template: "{{ states(doel) in ['idle', 'off', 'paused', 'standby'] }}"
+                timeout: "00:00:02"
+                continue_on_timeout: true
+              - if: "{{ states(doel) in ['playing', 'buffering', 'on'] }}"
+                then:
+                  - if: "{{ uit_bij_fout }}"
+                    then:
+                      - action: media_player.turn_off
+                        continue_on_error: true
+                        target:
+                          entity_id: "{{ doel }}"
+                      - delay:
+                          seconds: 1
+                  - if: "{{ states(doel) in ['playing', 'buffering', 'on'] }}"
+                    then:
+                      - action: media_player.media_pause
+                        target:
+                          entity_id: "{{ doel }}"
+            else:
+              - variables:
+                  tijdelijk: "{{ dempen and state_attr(doel, 'is_volume_muted') != true }}"
+              - if: "{{ tijdelijk }}"
+                then:
+                  - action: media_player.volume_mute
+                    continue_on_error: true
+                    target:
+                      entity_id: "{{ doel }}"
+                    data:
+                      is_volume_muted: true
+                  - delay:
+                      milliseconds: "{{ voor | int }}"
+              - action: media_player.play_media
+                continue_on_error: true
+                target:
+                  entity_id: "{{ doel }}"
+                data:
+                  media:
+                    media_content_id: "{{ url }}"
+                    media_content_type: audio/mpeg
+                    metadata:
+                      title: "{{ titel }}"
+                      media_class: music
+              - if: "{{ tijdelijk }}"
+                then:
+                  - delay:
+                      milliseconds: "{{ (na * 1000) | int }}"
+                  - action: media_player.volume_mute
+                    target:
+                      entity_id: "{{ doel }}"
+                    data:
+                      is_volume_muted: false
+          - repeat:
+              for_each: "{{ aanwezig }}"
+              sequence:
+                - action: scene.delete
+                  target:
+                    entity_id: "{{ repeat.item }}"
+          - if: "{{ not stoppen }}"
+            then:
+              - action: scene.create
+                data:
+                  scene_id: "{{ markering }}"
+                  snapshot_entities:
+                    - "{{ doel }}"
+      - conditions: "{{ verschil != 0 and actieve_speaker != '' }}"
+        sequence:
+          - variables:
+              niveau: "{{ state_attr(actieve_speaker, 'volume_level') }}"
+              stapgrootte: "{{ {'step': vol_stap, 'slow': vol_traag, 'fast': vol_snel}[opdracht.split('_')[-1]] }}"
+          - if: "{{ niveau is number }}"
+            then:
+              - action: media_player.volume_set
+                target:
+                  entity_id: "{{ actieve_speaker }}"
+                data:
+                  volume_level: >-
+                    {%- set delta = stapgrootte / 100 if verschil > 0 else -stapgrootte / 100 -%}
+                    {{ [1, [0, niveau + delta] | max] | min | round(3) }}
+            else:
+              - action: "{{ 'media_player.volume_up' if verschil > 0 else 'media_player.volume_down' }}"
+                target:
+                  entity_id: "{{ actieve_speaker }}"
+      - conditions: "{{ verschil != 0 }}"
+        sequence:
+          - repeat:
+              for_each: "{{ lampen }}"
+              sequence:
+                - if:
+                    - condition: template
+                      value_template: >-
+                        {{ is_state(repeat.item, 'on') and
+                           state_attr(repeat.item, 'brightness') is number }}
+                  then:
+                    - action: light.turn_on
+                      continue_on_error: true
+                      target:
+                        entity_id: "{{ repeat.item }}"
+                      data:
+                        transition: !input overgang
+                        brightness_pct: >-
+                          {% set huidig = (state_attr(repeat.item, 'brightness') | int(0) * 100 / 255) | round(0) | int %}
+                          {% set laag = [minimum, maximum] | min %}
+                          {% set hoog = [minimum, maximum] | max %}
+                          {{ [hoog, [laag, huidig + verschil] | max] | min | int }}
+
