@@ -6,12 +6,10 @@ Kies een blueprint voor je apparaat. Klik op de naam voor de handleiding met de 
 
 | Blueprint | Wat kun je ermee? | Koppeling | Home Assistant vanaf | Bestand |
 | --- | --- | --- | --- | --- |
-| [Hue Dimmer Switch v1](docs/hue_dimmer_switch_v1.md) | Twee lampen of een lamp en radio afzonderlijk aan- en uitzetten en met de middelste knoppen licht of volume regelen | Zigbee2MQTT | 2026.11.0 | [YAML](blueprints/hue_dimmer_switch_v1.yaml) |
-| [Hue Tap Dial v5](docs/hue_tap_dial_v5.md) | Lampen en schakelaars bedienen, radio starten en met de ring dimmen of het volume regelen | Zigbee2MQTT | 2026.11.0 | [YAML](blueprints/hue_tap_dial_v5.yaml) |
+| [Hue Dimmer Switch v1](docs/hue_dimmer_switch.md) | Twee lampen of een lamp en radio afzonderlijk aan- en uitzetten en met de middelste knoppen licht of volume regelen | Zigbee2MQTT | 2026.11.0 | [YAML](blueprints/hue_dimmer_switch.yaml) |
+| [Hue Tap Dial v5](docs/hue_tap_dial.md) | Lampen en schakelaars bedienen, radio starten en met de ring dimmen of het volume regelen | Zigbee2MQTT | 2026.11.0 | [YAML](blueprints/hue_tap_dial.yaml) |
 
 ## Een automatiseringsblueprint installeren
-
-Deze repository is privé. Download het YAML-bestand terwijl je bent ingelogd op GitHub.
 
 1. Open **YAML** in het overzicht en klik op **Download raw file**.
 2. Open de Home Assistant-configuratiemap waarin `configuration.yaml` staat. Plaats het bestand in `blueprints/automation/sdamion/`. Maak de mappen aan als ze ontbreken.

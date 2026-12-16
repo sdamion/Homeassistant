@@ -1,4 +1,4 @@
-[← Alle blueprints](../README.md) · [YAML-bestand](../blueprints/hue_dimmer_switch_v1.yaml)
+[← Alle blueprints](../README.md) · [YAML-bestand](../blueprints/hue_dimmer_switch.yaml)
 
 # Hue Dimmer Switch v1
 

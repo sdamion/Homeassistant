@@ -1,4 +1,4 @@
-[← Alle blueprints](../README.md) · [YAML-bestand](../blueprints/hue_tap_dial_v5.yaml)
+[← Alle blueprints](../README.md) · [YAML-bestand](../blueprints/hue_tap_dial.yaml)
 
 # Hue Tap Dial v5
 
