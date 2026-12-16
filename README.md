@@ -6,6 +6,7 @@ Kies een blueprint voor je apparaat. Klik op de naam voor de handleiding met de 
 
 | Blueprint | Wat kun je ermee? | Koppeling | Home Assistant vanaf | Bestand |
 | --- | --- | --- | --- | --- |
+| [Hue Dimmer Switch v1](docs/hue_dimmer_switch_v1.md) | Twee lampen of een lamp en radio afzonderlijk aan- en uitzetten en met de middelste knoppen licht of volume regelen | Zigbee2MQTT | 2026.11.0 | [YAML](blueprints/hue_dimmer_switch_v1.yaml) |
 | [Hue Tap Dial v5](docs/hue_tap_dial_v5.md) | Lampen en schakelaars bedienen, radio starten en met de ring dimmen of het volume regelen | Zigbee2MQTT | 2026.11.0 | [YAML](blueprints/hue_tap_dial_v5.yaml) |
 
 ## Een automatiseringsblueprint installeren

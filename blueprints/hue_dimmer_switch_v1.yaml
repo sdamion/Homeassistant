@@ -1,0 +1,238 @@
+blueprint:
+  name: Hue Dimmer Switch v1 – twee aan/uit-knoppen, licht en volume (Zigbee2MQTT)
+  description: >-
+    De bovenste en onderste knop schakelen elk hun eigen apparaat aan en uit.
+    Kies bijvoorbeeld twee lampen of een lamp en een radio.
+    Met de twee middelste knoppen regel je de helderheid of het volume.
+    In de automatische stand regel je het volume als de gekozen speaker speelt
+    en anders de helderheid van de lampen die aanstaan.
+  domain: automation
+  homeassistant:
+    min_version: "2026.11.0"
+  input:
+    dimmer_topic:
+      name: MQTT-topic van de Dimmer Switch
+      description: Vul het volledige Zigbee2MQTT-topic in, bijvoorbeeld zigbee2mqtt/Badkamer Dimmer, zonder /action.
+      selector:
+        text: {}
+    toets_1:
+      name: Knop 1 – bovenste aan/uit-knop
+      input:
+        functie_1:
+          name: Functie van knop 1
+          default: schakelen
+          selector:
+            select:
+              mode: dropdown
+              options:
+                - {value: schakelen, label: Lamp of schakelaar}
+                - {value: radio, label: Radio starten en stoppen}
+                - {value: speaker, label: Speaker aan en uit}
+                - {value: ongebruikt, label: Ongebruikt}
+        doel_1:
+          name: Lamp of schakelaar voor knop 1
+          visible: {field: functie_1, value: schakelen}
+          default: ""
+          selector:
+            entity:
+              filter:
+                - domain: light
+                - domain: switch
+    toets_4:
+      name: Knop 4 – onderste aan/uit-knop
+      input:
+        functie_4:
+          name: Functie van knop 4
+          default: schakelen
+          selector:
+            select:
+              mode: dropdown
+              options:
+                - {value: schakelen, label: Lamp of schakelaar}
+                - {value: radio, label: Radio starten en stoppen}
+                - {value: speaker, label: Speaker aan en uit}
+                - {value: ongebruikt, label: Ongebruikt}
+        doel_4:
+          name: Lamp of schakelaar voor knop 4
+          visible: {field: functie_4, value: schakelen}
+          default: ""
+          selector:
+            entity:
+              filter:
+                - domain: light
+                - domain: switch
+    regeling:
+      name: Knoppen 2 en 3 – plus en min
+      description: Bij licht regel je alle ingeschakelde dimbare lampen van knop 1 en 4.
+      default: automatisch
+      selector:
+        select:
+          mode: dropdown
+          options:
+            - {value: automatisch, label: Automatisch – volume bij afspelen en anders licht}
+            - {value: licht, label: Alleen licht}
+            - {value: volume, label: Alleen volume}
+    speler:
+      name: Speaker
+      description: Kies een mediaspeler voor volume, radio of het aan- en uitzetten van de speaker. Laat leeg als je alleen licht bedient.
+      default: ""
+      selector:
+        entity:
+          filter:
+            - domain: media_player
+    zender:
+      name: Radiozender
+      description: Alleen voor een radioknop. Kies een zender of vul een MP3-stream of media-source://-adres in.
+      default: FunX
+      selector:
+        select:
+          mode: dropdown
+          custom_value: true
+          options: [FunX, BNR Nieuwsradio]
+    dimmen:
+      name: Licht
+      description: Elke druk en elk herhaalbericht tijdens vasthouden geeft één stap.
+      collapsed: true
+      input:
+        stap:
+          name: Stapgrootte helderheid
+          default: 5
+          selector:
+            number: {min: 1, max: 100, step: 1, unit_of_measurement: "%"}
+        ondergrens:
+          name: Minimale helderheid
+          default: 1
+          selector:
+            number: {min: 1, max: 100, step: 1, unit_of_measurement: "%"}
+        bovengrens:
+          name: Maximale helderheid
+          default: 100
+          selector:
+            number: {min: 1, max: 100, step: 1, unit_of_measurement: "%"}
+        overgang:
+          name: Overgangstijd
+          default: 0.2
+          selector:
+            number: {min: 0, max: 3, step: 0.1, unit_of_measurement: s}
+    volume:
+      name: Volume
+      collapsed: true
+      input:
+        vol_stap:
+          name: Stapgrootte volume
+          description: Per druk of herhaalbericht. Zonder volumeniveau gebruikt de speaker zijn eigen stapgrootte.
+          default: 2
+          selector:
+            number: {min: 1, max: 10, step: 1, unit_of_measurement: "%"}
+
+mode: queued
+max: 10
+triggers:
+  - trigger: mqtt
+    topic: !input dimmer_topic
+
+variables:
+  functies:
+    on_press: !input functie_1
+    off_press: !input functie_4
+  doelen:
+    on_press: !input doel_1
+    off_press: !input doel_4
+  regeling: !input regeling
+  speler: !input speler
+  zender: !input zender
+  stap: !input stap
+  minimum: !input ondergrens
+  maximum: !input bovengrens
+  vol_stap: !input vol_stap
+  opdracht: >-
+    {{ trigger.payload_json.get('action', '')
+       if trigger is defined and trigger.payload_json is mapping else '' }}
+
+# Loslaten en extra berichten zoals recall_0 mogen geen tweede actie starten.
+conditions:
+  - condition: template
+    value_template: >-
+      {{ opdracht in ['on_press', 'off_press', 'up_press', 'up_hold', 'down_press', 'down_hold'] }}
+
+actions:
+  - variables:
+      functie: "{{ functies.get(opdracht, '') }}"
+      doel: "{{ doelen.get(opdracht, '') }}"
+      heeft_speler: "{{ speler is string and speler.startswith('media_player.') }}"
+  - choose:
+      - conditions: "{{ functie == 'schakelen' and doel is string and doel.startswith(('light.', 'switch.')) }}"
+        sequence:
+          - action: homeassistant.toggle
+            target:
+              entity_id: "{{ doel }}"
+      - conditions: "{{ functie == 'speaker' and heeft_speler }}"
+        sequence:
+          - action: media_player.toggle
+            target:
+              entity_id: "{{ speler }}"
+      - conditions: "{{ functie == 'radio' and heeft_speler }}"
+        sequence:
+          - if: "{{ states(speler) in ['playing', 'buffering'] }}"
+            then:
+              - action: media_player.media_stop
+                target:
+                  entity_id: "{{ speler }}"
+            else:
+              - variables:
+                  streams:
+                    FunX: "https://icecast.omroep.nl/funx-bb-mp3"
+                    BNR Nieuwsradio: "media-source://radio_browser/da5d71d1-d8cc-4301-9f86-b6abaa1201bd"
+              - condition: template
+                value_template: "{{ zender is string and zender | trim | length > 0 }}"
+              - action: media_player.play_media
+                target:
+                  entity_id: "{{ speler }}"
+                data:
+                  media:
+                    media_content_id: "{{ streams.get(zender, zender | trim) }}"
+                    media_content_type: audio/mpeg
+                    metadata:
+                      title: "{{ zender if zender in streams else 'Radio' }}"
+                      media_class: music
+      - conditions: "{{ opdracht in ['up_press', 'up_hold', 'down_press', 'down_hold'] }}"
+        sequence:
+          - variables:
+              richting: "{{ 1 if opdracht.startswith('up_') else -1 }}"
+              regel_volume: >-
+                {{ regeling == 'volume' or (regeling == 'automatisch' and heeft_speler
+                   and states(speler) in ['playing', 'buffering']) }}
+          - if: "{{ regel_volume }}"
+            then:
+              - condition: template
+                value_template: "{{ heeft_speler and has_value(speler) }}"
+              - variables:
+                  niveau: "{{ state_attr(speler, 'volume_level') }}"
+              - if: "{{ niveau is number }}"
+                then:
+                  - action: media_player.volume_set
+                    target:
+                      entity_id: "{{ speler }}"
+                    data:
+                      volume_level: "{{ [1, [0, niveau + richting * vol_stap / 100] | max] | min | round(3) }}"
+                else:
+                  - action: "{{ 'media_player.volume_up' if richting > 0 else 'media_player.volume_down' }}"
+                    target:
+                      entity_id: "{{ speler }}"
+            else:
+              - repeat:
+                  for_each: "{{ doelen.values() | select('string') | select('match', '^light[.]') | unique | list }}"
+                  sequence:
+                    - if: "{{ is_state(repeat.item, 'on') and state_attr(repeat.item, 'brightness') is number }}"
+                      then:
+                        - action: light.turn_on
+                          continue_on_error: true
+                          target:
+                            entity_id: "{{ repeat.item }}"
+                          data:
+                            transition: !input overgang
+                            brightness_pct: >-
+                              {% set huidig = (state_attr(repeat.item, 'brightness') | int(0) * 100 / 255) | round(0) %}
+                              {% set laag = [minimum, maximum] | min %}
+                              {% set hoog = [minimum, maximum] | max %}
+                              {{ [hoog, [laag, huidig + richting * stap] | max] | min | int }}
