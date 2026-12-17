@@ -11,7 +11,7 @@ Beide blueprints vereisen **Home Assistant 2026.11.0** of hoger, de MQTT-integra
 | Blueprint | Wat kun je ermee? | Bestand |
 | --- | --- | --- |
 | [Hue Dimmer Switch](docs/hue_dimmer_switch.md) | Schakel twee lampen of een lamp en de radio afzonderlijk aan en uit. Regel de helderheid of het volume met de middelste knoppen. | [YAML](blueprints/hue_dimmer_switch.yaml) |
-| [Hue Tap Dial](docs/hue_tap_dial.md) | Bedien lampen en schakelaars of start een radiozender met de vier knoppen. Draai aan de ring om te dimmen of het volume te regelen. | [YAML](blueprints/hue_tap_dial.yaml) |
+| [Hue Tap Dial](docs/hue_tap_dial.md) | Bedien lampen, schakelaars en radio. De ring regelt het volume of dimt één lamp tegelijk. Kies per Tap een standaardlamp. | [YAML](blueprints/hue_tap_dial.yaml) |
 
 ### Een automatiseringsblueprint installeren
 
@@ -33,7 +33,7 @@ Both blueprints require **Home Assistant 2026.11.0** or later, the MQTT integrat
 | Blueprint | What can you do with it? | File |
 | --- | --- | --- |
 | [Hue Dimmer Switch](docs/hue_dimmer_switch.md) | Use the top and bottom buttons to toggle two lights independently, or assign one to a light and the other to the radio. Adjust brightness or volume with the middle buttons. | [YAML](blueprints/hue_dimmer_switch.yaml) |
-| [Hue Tap Dial](docs/hue_tap_dial.md) | Use the four buttons to control lights and switches or start a radio station. Turn the ring to dim the lights or adjust the volume. | [YAML](blueprints/hue_tap_dial.yaml) |
+| [Hue Tap Dial](docs/hue_tap_dial.md) | Control lights, switches and radio. The ring adjusts volume or dims one light at a time. Choose a default light for each Tap. | [YAML](blueprints/hue_tap_dial.yaml) |
 
 ### Install an automation blueprint
 
@@ -41,6 +41,8 @@ Both blueprints require **Home Assistant 2026.11.0** or later, the MQTT integrat
 2. Open the Home Assistant configuration folder containing `configuration.yaml`. Save the file in `blueprints/automation/sdamion/`. Create the folders if needed.
 3. In Home Assistant, go to **Settings → Automations & scenes → Blueprints**. Select the blueprint to create an automation.
 4. Enter your device’s full MQTT topic, such as `zigbee2mqtt/Bathroom Dimmer`, without `/action`. Assign the buttons and save the automation.
+
+For the Tap Dial, select your default light under **Standaardlamp voor de draairing**. If you leave it blank, the first light assigned to a button is the default. Start turning within 5 seconds of switching on another light with the Tap to dim only that light. The ring returns to the default 10 seconds after switch-on, even if you keep turning. An active radio started with the Tap takes priority.
 
 To use the same blueprint with multiple remotes, create one automation per remote.
 

@@ -3,9 +3,11 @@ blueprint:
   description: >-
     Kies per knop een lamp, schakelaar of speaker. Kies bij een speaker ook een zender. Laat ongebruikte knoppen leeg.
     Bij actieve radio regelt de ring het volume van de laatst via deze Tap gestarte, actieve speaker.
-    Anders dimt hij de ingeschakelde lampen. Dezelfde radioknop stopt de radio.
-    Hiervoor maakt de automatisering per speaker een tijdelijke scène aan die nooit wordt geactiveerd.
+    Dezelfde radioknop stopt de radio. Zonder actieve radio dimt de ring één lamp.
+    Draai binnen 5 seconden na het aanzetten om die lamp tot 10 seconden na inschakelen te dimmen.
+    Daarna bedien je weer de standaardlamp. Tijdelijke scènes onthouden de keuze en worden nooit geactiveerd.
   domain: automation
+  source_url: https://github.com/sdamion/Homeassistant/blob/main/blueprints/hue_tap_dial.yaml
   homeassistant:
     min_version: "2026.11.0"
   input:
@@ -15,6 +17,14 @@ blueprint:
       default: "zigbee2mqtt/Badkamer Tap"
       selector:
         text: {}
+    standaardlamp:
+      name: Standaardlamp voor de draairing
+      description: Kies een dimbare lamp of lichtgroep. Laat leeg voor de eerste lamp op knop 1 t/m 4. De ring zet een uitgeschakelde lamp niet aan.
+      default: ""
+      selector:
+        entity:
+          filter:
+            - domain: light
     toets_1:
       name: Knop 1
       input:
@@ -365,8 +375,12 @@ variables:
     {{ {'dial_rotate_right_step': stap, 'dial_rotate_left_step': -stap,
         'dial_rotate_right_slow': traag, 'dial_rotate_left_slow': -traag,
         'dial_rotate_right_fast': snel, 'dial_rotate_left_fast': -snel}.get(opdracht, 0) }}
-  lampen: >-
-    {{ knoppen.values() | select('string') | select('match', '^light[.]') | unique | list }}
+  standaardlamp: !input standaardlamp
+  basislamp: >-
+    {{ standaardlamp or (knoppen.values() | select('string') | select('match', '^light[.]') | first | default('')) }}
+  lampkeuze: "{{ 'taplamp_' ~ this.entity_id.split('.')[1] }}"
+  dimstart: "{{ 'tapdim_' ~ this.entity_id.split('.')[1] }}"
+  ontvangen: "{{ as_timestamp(now()) }}"
 
   station: "{{ (zenders.get(opdracht) or '') | trim if functies.get(opdracht) == 'radio' else '' }}"
   url: "{{ streams.get(station, station) }}"
@@ -399,9 +413,27 @@ actions:
   - choose:
       - conditions: "{{ schakelen }}"
         sequence:
+          - variables:
+              aanzetten: "{{ doel.startswith('light.') and is_state(doel, 'off') }}"
           - action: homeassistant.toggle
             target:
               entity_id: "{{ doel }}"
+          # Eén keuze per Tap. Alleen aanzetten opent een nieuw tijdvenster.
+          - if: "{{ aanzetten }}"
+            then:
+              - action: scene.create
+                data:
+                  scene_id: "{{ lampkeuze }}"
+                  snapshot_entities: ["{{ doel }}"]
+              - wait_template: "{{ is_state(doel, 'on') and state_attr(doel, 'brightness') is number }}"
+                timeout:
+                  seconds: 1
+            else:
+              - if: "{{ doel in (state_attr('scene.' ~ lampkeuze, 'entity_id') or []) }}"
+                then:
+                  - action: scene.delete
+                    target:
+                      entity_id: "{{ 'scene.' ~ lampkeuze }}"
       - conditions: "{{ radio }}"
         sequence:
           # Bepaal de knop pas wanneer deze actie in de wachtrij aan de beurt is.
@@ -506,24 +538,36 @@ actions:
                   entity_id: "{{ actieve_speaker }}"
       - conditions: "{{ verschil != 0 }}"
         sequence:
-          - repeat:
-              for_each: "{{ lampen }}"
-              sequence:
-                - if:
-                    - condition: template
-                      value_template: >-
-                        {{ is_state(repeat.item, 'on') and
-                           state_attr(repeat.item, 'brightness') is number }}
-                  then:
-                    - action: light.turn_on
-                      continue_on_error: true
-                      target:
-                        entity_id: "{{ repeat.item }}"
-                      data:
-                        transition: !input overgang
-                        brightness_pct: >-
-                          {% set huidig = (state_attr(repeat.item, 'brightness') | int(0) * 100 / 255) | round(0) | int %}
-                          {% set laag = [minimum, maximum] | min %}
-                          {% set hoog = [minimum, maximum] | max %}
-                          {{ [hoog, [laag, huidig + verschil] | max] | min | int }}
+          # De eerste draai bevestigt de keuze. Latere draaien verlengen de 10 seconden niet.
+          - variables:
+              keuze_id: "{{ 'scene.' ~ lampkeuze }}"
+              start_id: "{{ 'scene.' ~ dimstart }}"
+              gekozen: "{{ (state_attr(keuze_id, 'entity_id') or []) | first | default('') }}"
+              sinds: "{{ as_timestamp(states[keuze_id].last_changed) if gekozen else 0 }}"
+              bevestigd: >-
+                {{ gekozen != '' and gekozen in (state_attr(start_id, 'entity_id') or [])
+                   and as_timestamp(states[start_id].last_changed) >= sinds }}
+              tijdelijk_dimmen: >-
+                {{ gekozen in knoppen.values() and gekozen != '' and is_state(gekozen, 'on')
+                   and ontvangen - sinds < 10 and (ontvangen - sinds <= 5 or bevestigd) }}
+              lamp: "{{ gekozen if tijdelijk_dimmen else basislamp }}"
+              helderheid: "{{ state_attr(lamp, 'brightness') if lamp else none }}"
+          - condition: template
+            value_template: "{{ lamp != '' and is_state(lamp, 'on') and helderheid is number }}"
+          - if: "{{ tijdelijk_dimmen and not bevestigd }}"
+            then:
+              - action: scene.create
+                data:
+                  scene_id: "{{ dimstart }}"
+                  snapshot_entities: ["{{ lamp }}"]
+          - action: light.turn_on
+            target:
+              entity_id: "{{ lamp }}"
+            data:
+              transition: !input overgang
+              brightness_pct: >-
+                {% set huidig = (helderheid * 100 / 255) | round(0) | int %}
+                {% set laag = [minimum, maximum] | min %}
+                {% set hoog = [minimum, maximum] | max %}
+                {{ [hoog, [laag, huidig + verschil] | max] | min | int }}
 
